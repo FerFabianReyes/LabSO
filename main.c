@@ -72,15 +72,25 @@ int main()
                     }
                 }
 
-                /* Error en la instruccion, END o ultimo renglon: Terminados.
-                   Se guardan los registros calculados hasta este momento. */
-                if (res != BIEN || ejecucion->estado == TERMINADO || ejecucion->IR->sig == NULL) {
+                /* GET sin recursos suficientes conserva su IR y pasa a Bloqueados. */
+                if (ejecucion->estado == BLOQUEADO && res == BIEN) {
                     guardarContexto(ejecucion);
+                    encolar(bloqueados, ejecucion);
+                    ejecucion = NULL;
+                    impBloqueados(pantalla.bloqueados, bloqueados);
+                }
+                /* Error en la instruccion, END o ultimo renglon: Terminados. */
+                else if (res != BIEN || ejecucion->estado == TERMINADO || ejecucion->IR->sig == NULL) {
+                    guardarContexto(ejecucion);
+                    recursosLiberarProceso(ejecucion);
                     ejecucion->estado = TERMINADO;
-                    ejecucion->estatusFinal = res;      /* BIEN o el error */
+                    ejecucion->estatusFinal = res;
                     encolar(terminados, ejecucion);
                     ejecucion = NULL;
+                    revisarBloqueados(bloqueados, listos);
                     impTerminados(pantalla.terminados, terminados);
+                    impBloqueados(pantalla.bloqueados, bloqueados);
+                    impListos(pantalla.listos, listos);
                 } else {
                     ejecucion->IR = ejecucion->IR->sig;
                     /* Quantum: Q instrucciones por turno, luego cede la CPU. */
@@ -94,6 +104,12 @@ int main()
                         impListos(pantalla.listos, listos);
                     }
                 }
+
+                largoPlazo(nuevos, listos);
+                impNuevos(pantalla.nuevos, nuevos);
+                impListos(pantalla.listos, listos);
+                impBloqueados(pantalla.bloqueados, bloqueados);
+                impRecursos(pantalla.ejecucion);
             }
         }
 
@@ -125,11 +141,17 @@ int main()
                     if (id < 0) {
                         mostrarErrorComando(pantalla.comandos, COMANDO_INVALIDO);
                     } else if (matarProceso(id, &ejecucion, listos, terminados) == BIEN) {
+                        recursosLiberarProceso(terminados->final);
+                        revisarBloqueados(bloqueados, listos);
+                        largoPlazo(nuevos, listos);
                         if (ejecucion == NULL) {
                             limpiarFilas(pantalla.ejecucion);
                             wrefresh(pantalla.ejecucion);
                             enPantalla = -1;
                         }
+                        impNuevos(pantalla.nuevos, nuevos);
+                        impBloqueados(pantalla.bloqueados, bloqueados);
+                        impRecursos(pantalla.ejecucion);
                         impListos(pantalla.listos, listos);
                         impTerminados(pantalla.terminados, terminados);
                     } else {

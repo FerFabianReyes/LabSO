@@ -4,7 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <regex.h>
+#ifndef LABSO_TEST_SIN_CURSES
 #include <curses.h>
+#else
+typedef void WINDOW;
+#endif
 #include <sys/select.h>
 #include "estructuras.h"
 
@@ -109,7 +113,7 @@ void recursosOtorgar(PCB *p, const int pedido[NUM_RECURSOS]);
 void recursosLiberarProceso(PCB *p);                     /* devuelve p->usado al sistema */
 
 /*---------- PLANIFICADOR (planificador.c) --------------------------------*/
-void largoPlazo(Cola *nuevos, Cola *listos);             /* Nuevos -> Listos si alcanzan */
+void largoPlazo(Cola *nuevos, Cola *listos);             /* Nuevos -> Listos si MAX cabe */
 void revisarBloqueados(Cola *bloqueados, Cola *listos);  /* Bloqueados -> Listos si alcanzan */
 int  matarProceso(int id, PCB **ejecucion, Cola *listos, Cola *terminados);  /* BIEN o PROCESO_NO_EXISTE */
 

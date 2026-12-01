@@ -12,6 +12,9 @@ const char *mensajeEstatus(int codigo)
     case LINEA_VACIA:               return "Linea vacia";
     case INSTRUCCION_NO_RECONOCIDA: return "Op. desconocida";
     case DIV_ENTRE_CERO:            return "Div. entre 0";
+    case FALTA_MAX:                 return "Falta MAX";
+    case MAX_EXCEDE_LIMITE:         return "MAX excede limite";
+    case GET_EXCEDE_LIMITE:         return "GET excede limite";
     case KILLED:                    return "Killed";
     case PROCESO_NO_EXISTE:         return "no existe";
 

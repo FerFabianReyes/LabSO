@@ -123,16 +123,11 @@ int leerArchivo(char *nomArchivo, Archivo *archivo)
     return errorLectura ? NO_HAY_ARCHIVO : BIEN;
 }
 
-/*
- * Carga el archivo y crea su PCB. Los errores léxicos/sintácticos de cada
- * renglón se conservan en Renglon.error: se reportan en Status al ejecutar,
- * pero no impiden que el proceso entre a la cola de Nuevos.
- */
+/* Carga el archivo, valida MAX y deja el proceso en Nuevos o Terminados. */
 int cargarArchivo(char *nombre, Cola *nuevos, Cola *terminados)
 {
     if (!nombre || !*nombre) { return NOMBRE_INCORRECTO; }
-    (void)terminados;                 /* se usa en la Entrega 2 */
-    if (!nuevos) { return NO_HAY_ARCHIVO; }
+    if (!nuevos || !terminados) { return NO_HAY_ARCHIVO; }
 
     Archivo *archivo = crearArchivo();
     if (!archivo) { return NO_HAY_ARCHIVO; }
@@ -146,12 +141,45 @@ int cargarArchivo(char *nombre, Cola *nuevos, Cola *terminados)
         return resultado;
     }
 
+    /* MAX debe ser la primera instruccion del programa. */
+    Renglon *maxRenglon = archivo->inicio;
+    while (maxRenglon && maxRenglon->error == LINEA_VACIA)
+        maxRenglon = maxRenglon->sig;
+
+    int pedido[NUM_RECURSOS] = {0, 0, 0};
+    if (!maxRenglon || !maxRenglon->primerToken ||
+        strcmp(maxRenglon->primerToken->textoToken, "MAX") != 0) {
+        resultado = FALTA_MAX;
+    } else {
+        resultado = extraerNumeros(maxRenglon, pedido);
+        if (resultado == BIEN) {
+            for (int i = 0; i < NUM_RECURSOS; i++) {
+                if (pedido[i] > LIMITE_RECURSOS) {
+                    resultado = MAX_EXCEDE_LIMITE;
+                    break;
+                }
+            }
+        }
+    }
+
     PCB *proceso = crearPCB(archivo, nombre);
     if (!proceso) {
         liberarArchivo(archivo);
         return NO_HAY_ARCHIVO;
     }
 
+    if (resultado != BIEN) {
+        proceso->estado = TERMINADO;
+        proceso->estatusFinal = resultado;
+        encolar(terminados, proceso);
+        return resultado;
+    }
+
+    /* Guarda el MAX validado en el PCB y conserva MAX como IR inicial. */
+    for (int i = 0; i < NUM_RECURSOS; i++)
+        proceso->max[i] = pedido[i];
+    proceso->IR = maxRenglon;
+    proceso->estado = NUEVO;
     encolar(nuevos, proceso);
     return BIEN;
 }

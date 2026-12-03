@@ -15,10 +15,8 @@ const char *mensajeEstatus(int codigo)
     case FALTA_MAX:                 return "Falta MAX";
     case MAX_EXCEDE_LIMITE:         return "MAX excede limite";
     case GET_EXCEDE_LIMITE:         return "GET excede limite";
-    case GET_EXCEDE_LIMITE:         return "GET excede limite";
     case KILLED:                    return "Killed";
     case PROCESO_NO_EXISTE:         return "no existe";
-    case FALTA_MAX:                 return "Falta MAX";
     case NUMEROS_INVALIDOS:         return "Num. invalido";
 
     case TIPO_PARAM_INVALIDO:

@@ -4,7 +4,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <regex.h>
+#ifndef LABSO_TEST_SIN_CURSES
 #include <curses.h>
+#else
+typedef void WINDOW;
+#endif
 #include <sys/select.h>
 #include "estructuras.h"
 

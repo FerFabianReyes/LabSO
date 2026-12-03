@@ -17,7 +17,7 @@ $(EXE): $(OBJ)
 
 # ---- Pruebas (sin curses) ----
 
-TESTS = test_colas test_planificador test_recursos test_lexico
+TESTS = test_colas test_planificador test_recursos test_carga test_lexico
 
 test: $(TESTS)
 	@for t in $(TESTS); do ./$$t || exit 1; done
@@ -30,9 +30,6 @@ test_planificador: test_planificador.c planificador.c colas.c estructuras.h prot
 
 test_recursos: test_recursos.c recursos.c estructuras.h prototipos.h
 	$(CC) $(CFLAGS) test_recursos.c recursos.c -o $@
-
-test_lexico: test_lexico.c lexicoSintactico.c tokens.c archivos.c instrucciones.c colas.c estructuras.h prototipos.h
-	$(CC) $(CFLAGS) test_lexico.c lexicoSintactico.c tokens.c archivos.c instrucciones.c colas.c -o $@
 
 clean:
 	rm -f $(OBJ) $(EXE) $(TESTS)

@@ -1,0 +1,4 @@
+MAX 9,9,9
+GET 9,9,9
+MOV AX,1
+END

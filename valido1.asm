@@ -1,0 +1,6 @@
+MAX 2,2,2
+MOV AX,5
+ADD AX,3
+GET 1,1,1
+FRE
+END

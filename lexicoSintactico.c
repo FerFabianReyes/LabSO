@@ -81,6 +81,8 @@ static int parserTresNumeros(Token *token)
     if (cantidad > NUM_RECURSOS) return PARAMETROS_EXTRA;
 
     for (int i = 0; i < NUM_RECURSOS; i++) {
+        if (param->tipoParam != NUM && param->tipoParam != NUM_COM)
+            return NUMEROS_INVALIDOS;
         if (i < NUM_RECURSOS - 1) {
             if (param->tipoParam != NUM_COM) return PARAMETROS_INCORRECTOS;
         } else if (param->tipoParam != NUM) {
@@ -112,7 +114,9 @@ static int verifRenglon(Renglon *ren)
         return parserUnParametro(tok);
     }
     if (!strcmp(op, "MAX") || !strcmp(op, "GET")) {
-        return parserTresNumeros(tok);
+        int r = parserTresNumeros(tok);
+        int numeros[NUM_RECURSOS];
+        return (r == BIEN) ? extraerNumeros(ren, numeros) : r;   /* negativos */
     }
     if (!strcmp(op, "FRE")) {
         return parserSinParametros(tok);
@@ -132,6 +136,12 @@ int verifSintaxis(Archivo *archivo)
 
     for (Renglon *ren = archivo->inicio; ren; ren = ren->sig) {
         if (ren->error == BIEN) { ren->error = verifRenglon(ren); }
+    }
+
+    /* La primera instruccion debe ser MAX */
+    Renglon *primero = archivo->inicio;
+    if (primero->error == BIEN && strcmp(primero->primerToken->textoToken, "MAX")) {
+        primero->error = FALTA_MAX;
     }
     return BIEN;
 }

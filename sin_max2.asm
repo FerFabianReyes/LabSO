@@ -1,0 +1,3 @@
+INC AX
+MAX 1,1,1
+END

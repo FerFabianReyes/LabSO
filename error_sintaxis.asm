@@ -1,0 +1,6 @@
+MAX 2,2,2
+MOV AX 1
+ADD AX,1,2
+mov AX,1
+XYZ
+END

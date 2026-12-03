@@ -1,0 +1,3 @@
+MAX 1,2.5,3
+MOV AX,1
+END

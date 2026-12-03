@@ -3,6 +3,7 @@
 Token* crearToken()
 {
     Token *nuevo = malloc(sizeof(Token));
+    if (!nuevo) { return NULL; }
     nuevo->textoToken = NULL;
     nuevo->sig = NULL;
     nuevo->tipoParam = 0;
@@ -43,6 +44,13 @@ void liberarRenglon(Renglon *renglon)
     free(renglon);
 }
 
+#define SIN_MEMORIA (-1)    /* solo uso interno de este archivo */
+
+static int esMaxOGet(Token *token)
+{
+    return !strcmp(token->textoToken, "MAX") || !strcmp(token->textoToken, "GET");
+}
+
 /* Separa un renglin en tokens. Regresa BIEN o el error encontrado. */
 static int tokenizarRenglon(Renglon *ren)
 {
@@ -55,6 +63,7 @@ static int tokenizarRenglon(Renglon *ren)
     if (resEspacios != BIEN) { return resEspacios; }
 
     char *textoCopia = malloc(len * 2 + 1);
+    if (!textoCopia) { return SIN_MEMORIA; }
     int j = 0;
     for (size_t i = 0; i < len; i++) {
         textoCopia[j++] = ren->texto[i];
@@ -70,13 +79,21 @@ static int tokenizarRenglon(Renglon *ren)
 
     while (palabra) {
         Token *nuevoToken = crearToken();
+        if (!nuevoToken) { res = SIN_MEMORIA; break; }
         nuevoToken->textoToken = strdup(palabra);
+        if (!nuevoToken->textoToken) {
+            free(nuevoToken);
+            res = SIN_MEMORIA;
+            break;
+        }
         res = agregarTipoDato(nuevoToken);
 
         if (res != BIEN) {
             /* Si el primer token no es valid es una operacion desconocida  */
             if (res == TIPO_PARAM_INVALIDO && !ren->primerToken) {
                 res = INSTRUCCION_NO_RECONOCIDA;
+            } else if (ren->primerToken && esMaxOGet(ren->primerToken)) {
+                res = NUMEROS_INVALIDOS;    /* decimal o no numerico en MAX/GET */
             }
             free(nuevoToken->textoToken);
             free(nuevoToken);
@@ -96,6 +113,7 @@ int tokenizar(Archivo *archivo)
 
     for (Renglon *temp = archivo->inicio; temp; temp = temp->sig) {
         temp->error = tokenizarRenglon(temp);
+        if (temp->error == SIN_MEMORIA) { return NO_HAY_ARCHIVO; }
     }
     return BIEN;
 }

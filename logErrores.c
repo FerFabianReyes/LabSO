@@ -14,6 +14,8 @@ const char *mensajeEstatus(int codigo)
     case DIV_ENTRE_CERO:            return "Div. entre 0";
     case KILLED:                    return "Killed";
     case PROCESO_NO_EXISTE:         return "no existe";
+    case FALTA_MAX:                 return "Falta MAX";
+    case NUMEROS_INVALIDOS:         return "Num. invalido";
 
     case TIPO_PARAM_INVALIDO:
     case INICIA_MINUSCULA:

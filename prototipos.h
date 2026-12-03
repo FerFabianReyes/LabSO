@@ -109,7 +109,7 @@ void recursosOtorgar(PCB *p, const int pedido[NUM_RECURSOS]);
 void recursosLiberarProceso(PCB *p);                     /* devuelve p->usado al sistema */
 
 /*---------- PLANIFICADOR (planificador.c) --------------------------------*/
-void largoPlazo(Cola *nuevos, Cola *listos);             /* Nuevos -> Listos si alcanzan */
+void largoPlazo(Cola *nuevos, Cola *listos);             /* Nuevos -> Listos si MAX cabe */
 void revisarBloqueados(Cola *bloqueados, Cola *listos);  /* Bloqueados -> Listos si alcanzan */
 int  matarProceso(int id, PCB **ejecucion, Cola *listos, Cola *terminados);  /* BIEN o PROCESO_NO_EXISTE */
 

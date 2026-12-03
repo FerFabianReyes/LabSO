@@ -1,0 +1,5 @@
+MAX 8,0,0
+GET 8,0,0
+MOV AX,1
+MOV BX,2
+END

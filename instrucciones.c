@@ -51,9 +51,28 @@ int ejecutarPrograma(PCB *ejec)
     {
         return dec(instr);
     }
-    /* P1 (CPU): por ahora MAX, GET y FRE se reconocen y avanzan sin efectos. */
-    if (!strcmp(op, "MAX") || !strcmp(op, "GET") || !strcmp(op, "FRE"))
+    if (!strcmp(op, "MAX") || !strcmp(op, "FRE"))
     {
+        return BIEN;
+    }
+    if (!strcmp(op, "GET"))
+    {
+        int pedido[NUM_RECURSOS];
+        if (extraerNumeros(ren, pedido) != BIEN) return NUMEROS_INVALIDOS;
+
+        for (int i = 0; i < NUM_RECURSOS; i++)
+        {
+            if (ejec->usado[i] + pedido[i] > LIMITE_RECURSOS)
+                return GET_EXCEDE_LIMITE;
+        }
+
+        if (recursosAlcanzan(pedido))
+        {
+            recursosOtorgar(ejec, pedido);
+            return BIEN;
+        }
+
+        ejec->estado = BLOQUEADO;
         return BIEN;
     }
     if (!strcmp(op, "END"))

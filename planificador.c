@@ -1,22 +1,76 @@
 #include "prototipos.h"
 
-/*
- * largoPlazo: mientras no existan los recursos, pasa todo Nuevos a Listos
- * para que el sistema se comporte igual que antes de esta fase.
- */
-
+/* Revisa los MAX de Nuevos y admite los procesos cuyo requerimiento cabe. */
 void largoPlazo(Cola *nuevos, Cola *listos)
 {
-    PCB *p;
-    while ((p = extraer(nuevos)) != NULL) {
-        p->estado = ESPERA;
-        encolar(listos, p);
+    if (!nuevos || !listos) return;
+
+    PCB *p = nuevos->frente;
+    PCB *anterior = NULL;
+    while (p)
+    {
+        PCB *siguiente = p->siguiente;
+        int pedido[NUM_RECURSOS] = {0, 0, 0};
+        int tieneMAX = (p->IR && p->IR->primerToken &&
+                       !strcmp(p->IR->primerToken->textoToken, "MAX"));
+        int admite = 0;
+
+        if (tieneMAX && extraerNumeros(p->IR, pedido) == BIEN)
+            admite = recursosAlcanzan(pedido);
+
+        if (admite)
+        {
+            if (anterior) anterior->siguiente = siguiente;
+            else nuevos->frente = siguiente;
+            if (nuevos->final == p) nuevos->final = anterior;
+            if (nuevos->tamanio > 0) nuevos->tamanio--;
+
+            for (int i = 0; i < NUM_RECURSOS; i++) p->max[i] = pedido[i];
+            p->siguiente = NULL;
+            p->estado = ESPERA;
+            encolar(listos, p);
+        }
+        else
+        {
+            anterior = p;
+        }
+        p = siguiente;
     }
 }
 
+/* Reintenta los GET de Bloqueados en orden de llegada. */
 void revisarBloqueados(Cola *bloqueados, Cola *listos)
 {
-    (void)bloqueados; (void)listos; /* TODO: Entrega 3 */
+    if (!bloqueados || !listos) return;
+
+    PCB *p = bloqueados->frente;
+    PCB *anterior = NULL;
+    while (p)
+    {
+        PCB *siguiente = p->siguiente;
+        int pedido[NUM_RECURSOS];
+        int listo = (p->IR && extraerNumeros(p->IR, pedido) == BIEN &&
+                     recursosAlcanzan(pedido));
+
+        if (listo)
+        {
+            if (anterior) anterior->siguiente = siguiente;
+            else bloqueados->frente = siguiente;
+            if (bloqueados->final == p) bloqueados->final = anterior;
+            if (bloqueados->tamanio > 0) bloqueados->tamanio--;
+
+            recursosOtorgar(p, pedido);
+            p->IR = p->IR->sig; /* GET ya atendido; no se vuelve a ejecutar */
+            p->siguiente = NULL;
+            p->estado = ESPERA;
+            encolar(listos, p);
+        }
+        else
+        {
+            anterior = p;
+        }
+        p = siguiente;
+    }
 }
 
 /*

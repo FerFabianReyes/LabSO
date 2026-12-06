@@ -39,27 +39,50 @@ const char *mensajeEstatus(int codigo)
     }
 }
 
-/* Limpia la fila de salida y escribe el mensaje */
-
+/* Muestra los errores en varias lineas para que no se corten los nombres. */
 static void mostrarLineaComandos(WINDOW *cmd, const char *mensaje)
 {
-    if (!cmd) {
-        return;
-    }
+    if (!cmd) return;
 
     int maxY, maxX;
-
     getmaxyx(cmd, maxY, maxX);
+    if (maxY < 4 || maxX < 4) return;
 
-    if (maxY < 2 || maxX < 3) {
-        return;
-    }
+    for (int fila = 2; fila < maxY - 1; fila++)
+        mvwhline(cmd, fila, 1, ' ', maxX - 2);
 
-    wmove(cmd, 1, 1);
-    wclrtoeol(cmd);
+    const char *ayuda = "Ayuda: ejecutar <archivos> | kill <id> | salir";
+    mvwhline(cmd, 1, 1, ' ', maxX - 2);
+    mvwprintw(cmd, 1, 1, "%.*s", maxX - 2, ayuda);
 
-    if (mensaje) {
-        mvwprintw(cmd, 1, 1, "%.*s", maxX - 2, mensaje);
+    int fila = 2, columna = 1;
+    int ancho = maxX - 2;
+    const char *p = mensaje ? mensaje : "";
+
+    while (*p && fila < maxY - 1) {
+        if (*p == '\n') {
+            fila++;
+            columna = 1;
+            p++;
+            continue;
+        }
+        int restante = ancho - (columna - 1);
+        if (restante <= 0) {
+            fila++;
+            columna = 1;
+            continue;
+        }
+        int tramo = (int)strcspn(p, "\n");
+        if (tramo > restante) tramo = restante;
+        if (tramo > 0) {
+            mvwaddnstr(cmd, fila, columna, p, tramo);
+            p += tramo;
+            columna += tramo;
+        }
+        if (*p && *p != '\n') {
+            fila++;
+            columna = 1;
+        }
     }
 
     box(cmd, 0, 0);
@@ -67,55 +90,32 @@ static void mostrarLineaComandos(WINDOW *cmd, const char *mensaje)
     wrefresh(cmd);
 }
 
-/* Muestra solo los archivos fallidos */
-
-void mostrarErroresCarga(WINDOW *cmd, char *nombres[],
-                        int errores[], int n)
+/* Muestra solo los archivos fallidos; cada error puede ocupar varias lineas. */
+void mostrarErroresCarga(WINDOW *cmd, char *nombres[], int errores[], int n)
 {
-    if (!cmd) {
+    if (!cmd) return;
+
+    size_t capacidad = 8192;
+    char *linea = calloc(capacidad, 1);
+    if (!linea) {
+        mostrarLineaComandos(cmd, "No se pudo reservar memoria para mostrar los errores.");
         return;
     }
 
-    int maxY, maxX;
-
-    getmaxyx(cmd, maxY, maxX);
-
-    if (maxY < 2 || maxX < 3) {
-        return;
-    }
-
-    char linea[4096] = "";
     size_t usados = 0;
-
     for (int i = 0; i < n; i++) {
-
-        if (!errores || errores[i] == BIEN) {
-            continue;
-        }
-
-        const char *nombre =
-            (nombres && nombres[i]) ? nombres[i] : "(sin nombre)";
-
+        if (!errores || errores[i] == BIEN) continue;
+        const char *nombre = (nombres && nombres[i]) ? nombres[i] : "(sin nombre)";
         const char *detalle = mensajeEstatus(errores[i]);
-
-        int escritos = snprintf(linea + usados,
-                                sizeof(linea) - usados,
-                                "%s%s: %s",
-                                usados ? " | " : "",
-                                nombre,
-                                detalle ? detalle : "Error");
-
-        if (escritos < 0 ||
-            (size_t)escritos >= sizeof(linea) - usados) {
-
-            usados = sizeof(linea) - 1;
-            break;
-        }
-
+        int escritos = snprintf(linea + usados, capacidad - usados,
+                                "%s%s: %s", usados ? "\n" : "",
+                                nombre, detalle ? detalle : "Error");
+        if (escritos < 0 || (size_t)escritos >= capacidad - usados) break;
         usados += (size_t)escritos;
     }
 
     mostrarLineaComandos(cmd, linea);
+    free(linea);
 }
 
 /* Muestra el error de comando */

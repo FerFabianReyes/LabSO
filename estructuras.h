@@ -1,8 +1,8 @@
+
 #ifndef ESTRUCTURAS_H
 #define ESTRUCTURAS_H
-
-#define NUM_RECURSOS     3      /* recursos X, Y, Z */
-#define LIMITE_RECURSOS  8      /* total del sistema por recurso */
+#define NUM_RECURSOS     3
+#define LIMITE_RECURSOS  8
 
 typedef struct Token{
     char *textoToken;
@@ -11,8 +11,8 @@ typedef struct Token{
 } Token;
 
 typedef struct Renglon{
-    char *texto;            /* Texto original del renglon, sin salto de linea */
-    int error;              /* BIEN o el error que se detecto al cargar el archivo */
+    char *texto;
+    int error;
     struct Renglon *sig;
     Token *primerToken;
     Token *ultimoToken;
@@ -26,7 +26,6 @@ typedef struct {
 
 /*
  * Banco de registros activo de la CPU.
- * La variable global `reg` apunta al contexto que se está ejecutando.
  */
 typedef struct {
     int EAX;    int EBX;
@@ -35,32 +34,30 @@ typedef struct {
 
 extern Registros *reg;
 
-extern int Q;                           /* quantum: instrucciones por turno (main.c) */
-extern int recursos[NUM_RECURSOS];      /* recursos disponibles del sistema (main.c) */
+extern int Q;
+extern int recursos[NUM_RECURSOS];
 
 /*
  * Cada PCB conserva una copia propia de sus registros.
- * `siguiente` enlaza el PCB con el siguiente elemento de una cola FIFO.
  */
 typedef struct PCB{
     Registros *registro;
-    char *nombre;           /* Nombre del proceso */
+    char *nombre;
     Archivo *programa;
     int PC;
     Renglon *IR;
     int estado;
     int espera;
     int id;
-    int max[NUM_RECURSOS];      /* MAX x,y,z: maximo que declara el proceso */
-    int usado[NUM_RECURSOS];    /* recursos X, Y, Z que tiene asignados ahora */
-    int ejecutadas;             /* instrucciones ejecutadas en el quantum actual */
-    int estatusFinal;           /* BIEN, KILLED o el error que lo termino */
+    int max[NUM_RECURSOS];
+    int usado[NUM_RECURSOS];
+    int ejecutadas;
+    int estatusFinal;
     struct PCB *siguiente;
 } PCB;
 
 /*
- * Cola FIFO de PCB. Los propios PCB forman los nodos mediante `siguiente`;
- * por ello, un mismo PCB no puede estar simultaneamente en dos colas.
+ * Cola FIFO de PCB.
  */
 typedef struct {
     PCB *frente;
@@ -68,24 +65,25 @@ typedef struct {
     int tamanio;
 } Cola;
 
-/*------------ TIPO DE PARAMETRO  ---------------------------------*/
+/*------------ TIPO DE PARAMETRO ------------*/
 typedef enum tipoParametro{
-    INSTR = 1, REG_COM, REG, NUM, NUM_COM   /* NUM_COM: numero con coma, ej. "1," */
+    INSTR = 1, REG_COM, REG, NUM, NUM_COM
 } tipoParametro;
 
-/*------------ COMANDO EN LA TERMINAL  ---------------------------------*/
+/*------------ COMANDO EN LA TERMINAL ------------*/
 typedef enum comandoTerminal{
     SALIR = 10, EJECUTAR_ARCHIVO, KILL_PROCESO
 } comandoTerminal;
 
-/*------------ ESTADOS DEL SISTEMA  ---------------------------------*/
+/*------------ ESTADOS DEL SISTEMA ------------*/
 typedef enum estadoSistema{
     EJECUCION = 50, ESPERA, TERMINADO, NUEVO, BLOQUEADO
 } estadoSistema;
 
-/*------------ ERRORES Y ADVERTENCIAS ---------------------------------*/
+/*------------ ERRORES Y ADVERTENCIAS ------------*/
 typedef enum errorAdvertencia{
     BIEN = 0,
+
 /*----- Archivos -----*/
     NOMBRE_INCORRECTO = 100,
     NO_HAY_ARCHIVO,
@@ -114,14 +112,16 @@ typedef enum errorAdvertencia{
     COMANDO_INVALIDO = 500,
 
 /*----- Recursos -----*/
-    FALTA_MAX = 600,            /* la primera instruccion no es MAX */
-    MAX_EXCEDE_LIMITE,          /* algun valor de MAX es mayor que LIMITE_RECURSOS */
-    GET_EXCEDE_LIMITE,          /* usado + pedido supera LIMITE_RECURSOS */
-    NUMEROS_INVALIDOS,          /* MAX/GET con valores no validos (negativos, etc.) */
+    FALTA_MAX = 600,
+    MAX_EXCEDE_LIMITE,
+    GET_EXCEDE_LIMITE,
+    NUMEROS_INVALIDOS,
+    FRE_INVALIDO,
 
 /*----- Procesos -----*/
     KILLED = 700,
     PROCESO_NO_EXISTE
+
 } errorAdvertencia;
 
 #endif

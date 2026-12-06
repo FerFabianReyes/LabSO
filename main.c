@@ -47,6 +47,23 @@ int main()
             impListos(pantalla.listos, listos);
         }
 
+        /* Un GET desbloqueado puede haber sido la ultima instruccion.
+           En ese caso IR es NULL y el proceso termina sin volver a ejecutar GET. */
+        if (ejecucion != NULL && ejecucion->IR == NULL) {
+            recursosLiberarProceso(ejecucion);
+            ejecucion->estado = TERMINADO;
+            ejecucion->estatusFinal = BIEN;
+            encolar(terminados, ejecucion);
+            ejecucion = NULL;
+            revisarBloqueados(bloqueados, listos);
+            largoPlazo(nuevos, listos);
+            impTerminados(pantalla.terminados, terminados);
+            impNuevos(pantalla.nuevos, nuevos);
+            impListos(pantalla.listos, listos);
+            impBloqueados(pantalla.bloqueados, bloqueados);
+            impRecursos(pantalla.ejecucion);
+        }
+
         if (ejecucion != NULL) {
             if (ejecucion->espera < 125) {
                 ejecucion->espera++;
@@ -80,7 +97,8 @@ int main()
                     impBloqueados(pantalla.bloqueados, bloqueados);
                 }
                 /* Error en la instruccion, END o ultimo renglon: Terminados. */
-                else if (res != BIEN || ejecucion->estado == TERMINADO || ejecucion->IR->sig == NULL) {
+                else if (res != BIEN || ejecucion->estado == TERMINADO ||
+                         (ejecucion->IR && ejecucion->IR->sig == NULL)) {
                     guardarContexto(ejecucion);
                     recursosLiberarProceso(ejecucion);
                     ejecucion->estado = TERMINADO;

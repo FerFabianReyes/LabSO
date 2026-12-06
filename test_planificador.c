@@ -7,6 +7,13 @@ Registros *reg = NULL;
 int Q = 4;
 int recursos[NUM_RECURSOS];
 
+int extraerNumeros(Renglon *ren, int out[NUM_RECURSOS])
+{
+    (void)ren;
+    out[0] = out[1] = out[2] = 0;
+    return BIEN;
+}
+
 void liberarPCB(PCB *p)
 {
     if (!p) return;

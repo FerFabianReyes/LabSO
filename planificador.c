@@ -60,7 +60,9 @@ void revisarBloqueados(Cola *bloqueados, Cola *listos)
             if (bloqueados->tamanio > 0) bloqueados->tamanio--;
 
             recursosOtorgar(p, pedido);
-            p->IR = p->IR->sig; /* GET ya atendido; no se vuelve a ejecutar */
+            /* GET ya atendido; si era el ultimo renglon, IR queda NULL.
+               main.c debe finalizar el proceso sin volver a ejecutar GET. */
+            p->IR = p->IR->sig;
             p->siguiente = NULL;
             p->estado = ESPERA;
             encolar(listos, p);

@@ -5,15 +5,15 @@
 void borrarCaracter(WINDOW *ventana, int *pos)
 {
     (*pos)--;
-    mvwaddch(ventana, 1, (*pos)+4, ' ');
-    wmove(ventana, 1, (*pos)+4);
+    mvwaddch(ventana, 2, (*pos)+4, ' ');
+    wmove(ventana, 2, (*pos)+4);
     wrefresh(ventana);
 }
 
 void imprimirCaracter(WINDOW *ventana, int *pos, char cad[], int caracter)
 {
     cad[*pos] = (char)caracter;
-    mvwaddch(ventana, 1, (*pos)+4, caracter);
+    mvwaddch(ventana, 2, (*pos)+4, caracter);
     wrefresh(ventana);
     (*pos)++;
 }
@@ -26,7 +26,7 @@ void leerComando(WINDOW *ventana, int *pos, char cad[], int caracter)
     int limite = maxX - 6;                     /* no pasar del borde derecho */
     if (limite > TAM_COMANDO - 1) { limite = TAM_COMANDO - 1; }
 
-    wmove(ventana, 1, (*pos)+4);
+    wmove(ventana, 2, (*pos)+4);
     wrefresh(ventana);
 
     if (caracter == KEY_BACKSPACE || caracter == 127) {

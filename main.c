@@ -84,7 +84,7 @@ int main()
                         if (columnaCursor >= anchoComandos - 1) {
                             columnaCursor = anchoComandos - 2;
                         }
-                        wmove(pantalla.comandos, 1, columnaCursor);
+                        wmove(pantalla.comandos, 2, columnaCursor);
                         wrefresh(pantalla.comandos);
                     }
                 }

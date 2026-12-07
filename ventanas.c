@@ -3,7 +3,7 @@
 /*---------- Columnas de la tabla de datos ---------- */
 #define NUM_COLUMNAS 9
 static const char *encabezado[NUM_COLUMNAS] = {"ID", "Nombre", "PC", "AX", "BX", "CX", "DX", "IR", "Status"};
-static const int pesos[NUM_COLUMNAS]        = { 3,    5,        3,    3,    3,    3,    3,    7,    9 };
+static const int pesos[NUM_COLUMNAS]        = { 3,    8,        3,    3,    3,    3,    3,    8,    8 };
 enum { COL_ID, COL_NOMBRE, COL_PC, COL_AX, COL_BX, COL_CX, COL_DX, COL_IR, COL_STATUS };
 
 
@@ -73,10 +73,25 @@ WINDOW *crearVentana(int altura, int anchura, int posY, char *nombre)
     return ventana;
 }
 
+static void imprimirAyuda(WINDOW *ventana)
+{
+    int maxY, maxX;
+    getmaxyx(ventana, maxY, maxX);
+    if (maxY < 3 || maxX < 4) return;
+    mvwhline(ventana, 1, 1, ' ', maxX - 2);
+    mvwprintw(ventana, 1, 1, "%.*s", maxX - 2,
+              "Ayuda: ejecutar <archivos> | kill <id> | salir");
+}
+
 void impVentanaComandos(WINDOW *ventana)
 {
-    mvwprintw(ventana, 1, 1, " > ");
-    wclrtoeol(ventana);
+    if (!ventana) return;
+    int maxY, maxX;
+    getmaxyx(ventana, maxY, maxX);
+    if (maxY < 4 || maxX < 6) return;
+    imprimirAyuda(ventana);
+    mvwhline(ventana, 2, 1, ' ', maxX - 2);
+    mvwprintw(ventana, 2, 1, " > ");
     box(ventana, 0, 0);
     mvwprintw(ventana, 0, 2, " Comandos ");
     wrefresh(ventana);
@@ -84,11 +99,16 @@ void impVentanaComandos(WINDOW *ventana)
 
 void limpiarComando(WINDOW *ventana)
 {
-    wmove(ventana, 1, 1);
-    wclrtoeol(ventana);
+    if (!ventana) return;
+    int maxY, maxX;
+    getmaxyx(ventana, maxY, maxX);
+    if (maxY < 4 || maxX < 6) return;
+    for (int fila = 2; fila < maxY - 1; fila++)
+        mvwhline(ventana, fila, 1, ' ', maxX - 2);
+    imprimirAyuda(ventana);
     box(ventana, 0, 0);
     mvwprintw(ventana, 0, 2, " Comandos ");
-    mvwprintw(ventana, 1, 1, " > ");
+    mvwprintw(ventana, 2, 1, " > ");
     wrefresh(ventana);
 }
 
@@ -222,14 +242,13 @@ void impTerminados(WINDOW *ventana, Cola *cola)
     imprimirCola(ventana, cola, 1);
 }
 /*
- * Tamano minimo de terminal: 33 filas x 80 columnas.
- *   Ejecucion 6 + 4 tablas de 6 filas (cada una con 1 fila de datos) + Comandos 3.
- * Recomendado: 40 filas o mas para ver varios procesos por tabla.
- * Si la terminal es mas chica, crearPantalla avisa y termina el programa.
+ * Tamano minimo de terminal: 28 filas x 80 columnas.
+ * Se reserva mas espacio para Comandos: ayuda, entrada y mensajes de carga.
+ * En terminales pequenas las tablas muestran menos procesos, sin recortar mensajes.
  */
-#define MIN_FILAS     33
+#define MIN_FILAS     28
 #define MIN_COLUMNAS  80
-#define ALTO_COMANDOS 3
+#define ALTO_COMANDOS 6
 #define ALTO_EJECUCION 6
 
 /*
@@ -245,8 +264,9 @@ Pantalla crearPantalla(void)
     if (maxY < MIN_FILAS || maxX < MIN_COLUMNAS) {
         endwin();
         fprintf(stderr,
-                "Terminal muy chica (%d filas x %d columnas).\n"
-                "Se necesitan al menos %d filas x %d columnas.\n",
+                "Terminal demasiado pequena: %d filas x %d columnas.\n"
+                "Aumenta la terminal a por lo menos %d filas x %d columnas "
+                "para ver las tablas y la ayuda.\n",
                 maxY, maxX, MIN_FILAS, MIN_COLUMNAS);
         exit(1);
     }

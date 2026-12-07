@@ -70,6 +70,8 @@ int main()
             } else {
                 ejecucion->espera = 0;
                 int res = ejecutarPrograma(ejecucion);
+                int fueFRE = (res == BIEN && ejecucion->IR && ejecucion->IR->primerToken &&
+                        !strcmp(ejecucion->IR->primerToken->textoToken, "FRE"));
                 impEjecucion(pantalla.ejecucion, ejecucion, res);
                 enPantalla = ejecucion->id;
 
@@ -123,6 +125,7 @@ int main()
                     }
                 }
 
+                if (fueFRE) { revisarBloqueados(bloqueados, listos); }
                 largoPlazo(nuevos, listos);
                 impNuevos(pantalla.nuevos, nuevos);
                 impListos(pantalla.listos, listos);

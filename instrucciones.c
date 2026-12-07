@@ -51,8 +51,26 @@ int ejecutarPrograma(PCB *ejec)
     {
         return dec(instr);
     }
-    if (!strcmp(op, "MAX") || !strcmp(op, "FRE"))
+    if (!strcmp(op, "MAX"))
     {
+        return BIEN;
+    }
+    if (!strcmp(op, "FRE"))
+    {
+        int liberar[NUM_RECURSOS];
+        if (extraerNumeros(ren, liberar) != BIEN) return FRE_INVALIDO;
+
+        for (int i = 0; i < NUM_RECURSOS; i++)
+        {
+            if (liberar[i] > ejec->usado[i])
+                return FRE_INVALIDO;
+        }
+
+        for (int i = 0; i < NUM_RECURSOS; i++)
+        {
+            ejec->usado[i] -= liberar[i];
+            recursos[i] += liberar[i];
+        }
         return BIEN;
     }
     if (!strcmp(op, "GET"))

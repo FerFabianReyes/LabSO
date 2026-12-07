@@ -79,8 +79,7 @@ void revisarBloqueados(Cola *bloqueados, Cola *listos)
  * kill: busca el proceso en Ejecucion y en Listos. Si lo encuentra lo manda a
  * Terminados con estatusFinal = KILLED y los registros calculados hasta ahora.
  * Regresa BIEN o PROCESO_NO_EXISTE.
- * TODO Entrega 3: liberar sus recursos (recursosLiberarProceso).
- */
+*/
 int matarProceso(int id, PCB **ejecucion, Cola *listos, Cola *terminados)
 {
     PCB *objetivo = NULL;
